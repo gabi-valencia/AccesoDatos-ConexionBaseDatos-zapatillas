@@ -44,7 +44,8 @@ public class Zapatilla {
         return tienda;
     }
 
-    // Setters para poder cambiar los datos de la zapatilla (por ejemplo al actualizar)
+    // Setters para poder cambiar los datos de la zapatilla (por ejemplo al
+    // actualizar)
     public void setCodigo(int codigo) {
         this.codigo = codigo;
     }
