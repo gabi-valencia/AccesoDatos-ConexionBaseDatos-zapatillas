@@ -1,0 +1,13 @@
+# Archivos compilados de Java
+*.class
+
+# Carpetas de compilación que crean algunos editores
+bin/
+out/
+
+# Configuración personal de VS Code
+.vscode/
+# Carpeta donde Maven guarda lo compilado
+target/
+# Comprimidos de la entrega
+*.zip
