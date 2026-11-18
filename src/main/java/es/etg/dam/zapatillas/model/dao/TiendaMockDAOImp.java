@@ -13,7 +13,7 @@ public class TiendaMockDAOImp implements TiendaDAO {
 
     }
 
-    // Devolvemos un 1, ya que el mock finque ha ido todo bien
+    // Devolvemos un 1, ya que el mock finge que se ha insertado bien
     @Override
     public int insertar(Zapatilla a) throws SQLException {
         return 1;
