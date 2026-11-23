@@ -1,8 +1,12 @@
 package es.etg.dam.zapatillas.menu;
 
+import java.io.IOException;
+
 import javax.swing.JOptionPane;
 
 import es.etg.dam.zapatillas.model.dao.Modo;
+import es.etg.dam.zapatillas.model.dao.TiendaDAO;
+import es.etg.dam.zapatillas.model.dao.TiendaDAOFactory;
 
 public class Menu {
 
@@ -11,6 +15,7 @@ public class Menu {
         Modo modo = null;
         int opcionMenu = -1;
         do {
+            modo = null; //Volvemos a poner modo que valga null, para que asi no arrastra lo anterior en cada vuelta.
             String menu = JOptionPane.showInputDialog("Elige el tipo de conexión:\n" + //
                     "1) Mock\n" + //
                     "2) SQLite\n" + //
@@ -24,14 +29,22 @@ public class Menu {
             try {
                 opcionMenu = Integer.parseInt(menu);
                 switch (opcionMenu) {
+                
                     case 1 -> modo = Modo.MOCK;
                     case 2 -> modo = Modo.SQLITE;
                     case 3 -> modo = Modo.MYSQL;
                     case 0 -> JOptionPane.showMessageDialog(null, "Saliendo del menu...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
                 }
+                // Si ha elegido una conexión, pedimos a la factoría el DAO que toca
+                if (modo != null) {
+                    TiendaDAO dao = TiendaDAOFactory.obtenerDao(modo);
+                }
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(null, "Introduce un numero valido");
+            } catch(IOException e){
+                JOptionPane.showMessageDialog(null, "Error al conectar con la base de datos: " + e.getMessage());
+                
             }
 
         } while (opcionMenu != 0); // mientras la opcion sea distinto de 0, el menu se sigue ejecutando.
