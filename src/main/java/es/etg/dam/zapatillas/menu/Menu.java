@@ -1,7 +1,5 @@
 package es.etg.dam.zapatillas.menu;
 
-import java.io.IOException;
-
 import javax.swing.JOptionPane;
 
 import es.etg.dam.zapatillas.model.dao.Modo;
@@ -15,7 +13,8 @@ public class Menu {
         Modo modo = null;
         int opcionMenu = -1;
         do {
-            modo = null; //Volvemos a poner modo que valga null, para que asi no arrastra lo anterior en cada vuelta.
+            modo = null; // Volvemos a poner modo que valga null, para que asi no arrastra lo anterior en
+                         // cada vuelta.
             String menu = JOptionPane.showInputDialog("Elige el tipo de conexión:\n" + //
                     "1) Mock\n" + //
                     "2) SQLite\n" + //
@@ -29,7 +28,7 @@ public class Menu {
             try {
                 opcionMenu = Integer.parseInt(menu);
                 switch (opcionMenu) {
-                
+
                     case 1 -> modo = Modo.MOCK;
                     case 2 -> modo = Modo.SQLITE;
                     case 3 -> modo = Modo.MYSQL;
@@ -39,15 +38,49 @@ public class Menu {
                 // Si ha elegido una conexión, pedimos a la factoría el DAO que toca
                 if (modo != null) {
                     TiendaDAO dao = TiendaDAOFactory.obtenerDao(modo);
+                    // Llamamos al segundo menu.
+                    menuOperaciones(dao);
                 }
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(null, "Introduce un numero valido");
-            } catch(IOException e){
+            } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, "Error al conectar con la base de datos: " + e.getMessage());
-                
+
             }
 
         } while (opcionMenu != 0); // mientras la opcion sea distinto de 0, el menu se sigue ejecutando.
 
+    }
+
+    // Muestra el menu de operaciones y usa el DAO de la conexion que queramos
+    // elegir
+
+    public void menuOperaciones(TiendaDAO dao) {
+        int elegirOpcion = -1;
+        do {
+            String menu = JOptionPane.showInputDialog(("¿Qué quieres hacer?\n" +
+                    "1) Crear tabla\n" +
+                    "2) Insertar\n" +
+                    "3) Actualizar\n" +
+                    "4) Listar todas\n" +
+                    "5) Consultar por nombre\n" +
+                    "0) Volver al menu anterior"));
+            if (menu == null) {
+                return;
+                // Al estar dentro de un nuevo menu, con el return salimos de este metodo, pero
+                // volvemos al menu 1, es decir, no se cierra el programa
+            }
+            try {
+                elegirOpcion = Integer.parseInt(menu);
+                switch (elegirOpcion) {
+                    case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
+                    default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Introduce un numero valido");
+
+            }
+
+        } while (elegirOpcion != 0);
     }
 }
