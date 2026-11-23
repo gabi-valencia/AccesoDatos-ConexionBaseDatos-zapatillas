@@ -73,11 +73,18 @@ public class Menu {
             try {
                 elegirOpcion = Integer.parseInt(menu);
                 switch (elegirOpcion) {
+                    case 1 -> {
+                        dao.crearTablaZapatillas();
+                        JOptionPane.showMessageDialog(null, "Tabla creada correctamente");
+                    }
                     case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
                 }
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(null, "Introduce un numero valido");
+
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Error al ejecutar la segunda tabla: " + e.getMessage());
 
             }
 
