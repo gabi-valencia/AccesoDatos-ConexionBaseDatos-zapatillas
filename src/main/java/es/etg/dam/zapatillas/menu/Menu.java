@@ -85,11 +85,14 @@ public class Menu {
                         float precioZapatilla = Float.parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
                         boolean stockZapatilla = Boolean.parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
                         String tiendaZapatilla = JOptionPane.showInputDialog("Tienda:");
-                        // AQUÍ creas el objeto Zapatilla con las 6 variables
+                        // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla, precioZapatilla, stockZapatilla, tiendaZapatilla);
                         int filasInsertadas = dao.insertar(zapatilla);
                         JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
 
+                    }
+                    case 3 -> {
+                    
                     }
                     case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
