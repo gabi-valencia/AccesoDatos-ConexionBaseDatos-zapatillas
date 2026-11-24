@@ -84,33 +84,62 @@ public class Menu {
                         int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
                         String nombreZapatilla = JOptionPane.showInputDialog("Nombre de la zapatilla:");
                         String marcaZapatilla = JOptionPane.showInputDialog("Marca:");
-                        float precioZapatilla = Float.parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
-                        boolean stockZapatilla = Boolean.parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+                        float precioZapatilla = Float
+                                .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
+                        boolean stockZapatilla = Boolean
+                                .parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
                         String tiendaZapatilla = JOptionPane.showInputDialog("Tienda:");
                         // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
-                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla, precioZapatilla, stockZapatilla, tiendaZapatilla);
+                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla,
+                                precioZapatilla, stockZapatilla, tiendaZapatilla);
                         int filasInsertadas = dao.insertar(zapatilla);
                         JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
 
                     }
                     case 3 -> {
                         int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
-                        float precioZapatilla = Float.parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
-                        boolean stockZapatilla = Boolean.parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
-                        
-                        // Creamos la zapatilla con el código a buscar y los datos nuevos; el resto no se usa
-                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, null, null, precioZapatilla, stockZapatilla, null);
+                        float precioZapatilla = Float
+                                .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
+                        boolean stockZapatilla = Boolean
+                                .parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+
+                        // Creamos la zapatilla con el código a buscar y los datos nuevos; el resto no
+                        // se usa
+                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, null, null, precioZapatilla,
+                                stockZapatilla, null);
                         int actualizarZapatilla = dao.actualizar(zapatilla);
-                        JOptionPane.showMessageDialog(null, "La cantidad de zapatillas actualizadas han sido: " + actualizarZapatilla);
+                        JOptionPane.showMessageDialog(null,
+                                "La cantidad de zapatillas actualizadas han sido: " + actualizarZapatilla);
                     }
                     case 4 -> {
-                        //Listar las zapatillas y guardar lo que nos devuelve en una variable de tipo list
+                        // Listar las zapatillas y guardar lo que nos devuelve en una variable de tipo
+                        // list
                         List<Zapatilla> zapatillas = dao.listaZapatillas();
                         String unirtexto = "";
-                        for(Zapatilla z : zapatillas){
-                                unirtexto += z + "\n";
+                        for (Zapatilla z : zapatillas) {
+                            unirtexto += z + "\n";
                         }
                         JOptionPane.showMessageDialog(null, "Listado de zapatillas:\n " + unirtexto);
+                    }
+                    case 5 -> {
+                        String nombreZapatilla = JOptionPane.showInputDialog(null,
+                                "Introduce el nombre de la zapatilla que quieres buscar");
+                        List<Zapatilla> zapatillas = dao.listaZapatillas(nombreZapatilla);
+                        String unirtexto = "";
+
+                        // Vamos a verificar mediante un if, el cual compruebe que si la lista esta
+                        // vacia, muestre el mensaje de error:
+                        if (zapatillas.isEmpty()) {
+                            JOptionPane.showMessageDialog(null,
+                                    "La zapatilla que intentas buscar no ha sido encontrada");
+
+                        } else {
+                            for (Zapatilla z : zapatillas) {
+                                unirtexto += z + "\n";
+                            }
+                            JOptionPane.showMessageDialog(null, "Zapatillas encontradas:\n " + unirtexto);
+                        }
+
                     }
                     case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
