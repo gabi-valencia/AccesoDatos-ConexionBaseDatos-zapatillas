@@ -1,5 +1,7 @@
 package es.etg.dam.zapatillas.menu;
 
+import java.util.List;
+
 import javax.swing.JOptionPane;
 
 import es.etg.dam.zapatillas.model.Zapatilla;
@@ -92,7 +94,23 @@ public class Menu {
 
                     }
                     case 3 -> {
-                    
+                        int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
+                        float precioZapatilla = Float.parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
+                        boolean stockZapatilla = Boolean.parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+                        
+                        // Creamos la zapatilla con el código a buscar y los datos nuevos; el resto no se usa
+                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, null, null, precioZapatilla, stockZapatilla, null);
+                        int actualizarZapatilla = dao.actualizar(zapatilla);
+                        JOptionPane.showMessageDialog(null, "La cantidad de zapatillas actualizadas han sido: " + actualizarZapatilla);
+                    }
+                    case 4 -> {
+                        //Listar las zapatillas y guardar lo que nos devuelve en una variable de tipo list
+                        List<Zapatilla> zapatillas = dao.listaZapatillas();
+                        String unirtexto = "";
+                        for(Zapatilla z : zapatillas){
+                                unirtexto += z + "\n";
+                        }
+                        JOptionPane.showMessageDialog(null, "Listado de zapatillas:\n " + unirtexto);
                     }
                     case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
