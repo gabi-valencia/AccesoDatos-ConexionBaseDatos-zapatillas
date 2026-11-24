@@ -2,6 +2,7 @@ package es.etg.dam.zapatillas.menu;
 
 import javax.swing.JOptionPane;
 
+import es.etg.dam.zapatillas.model.Zapatilla;
 import es.etg.dam.zapatillas.model.dao.Modo;
 import es.etg.dam.zapatillas.model.dao.TiendaDAO;
 import es.etg.dam.zapatillas.model.dao.TiendaDAOFactory;
@@ -76,6 +77,19 @@ public class Menu {
                     case 1 -> {
                         dao.crearTablaZapatillas();
                         JOptionPane.showMessageDialog(null, "Tabla creada correctamente");
+                    }
+                    case 2 -> {
+                        int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
+                        String nombreZapatilla = JOptionPane.showInputDialog("Nombre de la zapatilla:");
+                        String marcaZapatilla = JOptionPane.showInputDialog("Marca:");
+                        float precioZapatilla = Float.parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
+                        boolean stockZapatilla = Boolean.parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+                        String tiendaZapatilla = JOptionPane.showInputDialog("Tienda:");
+                        // AQUÍ creas el objeto Zapatilla con las 6 variables
+                        Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla, precioZapatilla, stockZapatilla, tiendaZapatilla);
+                        int filasInsertadas = dao.insertar(zapatilla);
+                        JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
+
                     }
                     case 0 -> JOptionPane.showMessageDialog(null, "Volviendo al menu de conexion...");
                     default -> JOptionPane.showMessageDialog(null, "Opcion no valida");
