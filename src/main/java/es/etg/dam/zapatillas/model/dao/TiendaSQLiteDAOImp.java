@@ -113,10 +113,44 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
         return zapatillas;
     }
 
+    // Devuelve las zapatillas que tengan el nombre buscado.
+    // Es casi igual que listaZapatillas(), pero con un WHERE para filtrar por
+    // nombre.
     @Override
     public List<Zapatilla> listaZapatillas(String nombre) throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'listaZapatillas'");
+        // SELECT con un WHERE: el ? se rellena con el nombre que busca el usuario.
+        // COLLATE NOCASE hace que no importen las mayúsculas
+        String listaSql = "SELECT codigo, nombre, marca, precio, stock, tienda FROM zapatilla WHERE nombre = ? COLLATE NOCASE";
+        // Lista vacía donde iremos guardando las zapatillas que leamos
+        List<Zapatilla> zapatillas = new ArrayList<>();
+
+        try (Connection conn = connect();
+                PreparedStatement st = conn.prepareStatement(listaSql)) {
+            // Rellenamos el hueco con el nombre buscado
+            st.setString(1, nombre);
+
+            // Usamos un segundo try porque la consulta tiene que ejecutarse
+            // después de rellenar el hueco, no antes
+            try (ResultSet rs = st.executeQuery()) {
+                // rs.next() pasa a la siguiente fila; cuando no quedan, el bucle para
+                while (rs.next()) {
+                    // Leemos cada columna de la fila por su nombre
+                    int codigo = rs.getInt("codigo");
+                    String buscaZapatilla = rs.getString("nombre");
+                    String marca = rs.getString("marca");
+                    float precio = rs.getFloat("precio");
+                    // El stock está guardado como 1 o 0; getBoolean lee el 1 como true
+                    boolean stock = rs.getBoolean("stock");
+                    String tienda = rs.getString("tienda");
+
+                    // Creamos la zapatilla y la guardamos en la lista
+                    Zapatilla zapatilla = new Zapatilla(codigo, buscaZapatilla, marca, precio, stock, tienda);
+                    zapatillas.add(zapatilla);
+                }
+            }
+        }
+        // Devolvemos las zapatillas encontradas
+        return zapatillas;
     }
 
     // Boolean --> explicacion: SQLite no tiene tipo boolean: guardamos 1 si hay

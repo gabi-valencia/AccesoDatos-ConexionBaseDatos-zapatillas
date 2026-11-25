@@ -72,6 +72,7 @@ public class Zapatilla {
 
     // Para mostrar la zapatilla por pantalla de forma ordenada
     @Override
+    // Mostramos el stock como "Si" o "No" en vez de true o false
     public String toString() {
         String textoStock;
         if (stock == true) {
