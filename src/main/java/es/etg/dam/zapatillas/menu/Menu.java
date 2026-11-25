@@ -166,48 +166,77 @@ public class Menu {
     // Si escribe otra cosa pues lanza un error que recoge el catch del menú.
 
     private boolean pedirStock() {
-        String respuesta = JOptionPane.showInputDialog("¿Hay stock? (si / no):");
-        if ("si".equalsIgnoreCase(respuesta)) {
-            return true;
-
-        } else if ("no".equalsIgnoreCase(respuesta)) {
-            return false;
-
-        } else {
-            throw new IllegalArgumentException("Tienes que escribir si o no");
+        while (true) {
+            String respuesta = JOptionPane.showInputDialog("¿Hay stock? (si / no):");
+            // Si pulsa Cancelar, cancelamos la operación
+            if (respuesta == null) {
+                throw new IllegalArgumentException("Operación cancelada");
+            }
+            if ("si".equalsIgnoreCase(respuesta)) {
+                return true;
+            } else if ("no".equalsIgnoreCase(respuesta)) {
+                return false;
+            } else {
+                // Respuesta no válida: avisamos y el bucle vuelve a preguntar
+                JOptionPane.showMessageDialog(null, "Tienes que escribir si o no");
+            }
         }
     }
 
     // Pide el código y comprueba que sea mayor que 0.
     // Si escriben letras o pulsan Cancelar, parseInt lanza NumberFormatException,
     // que recoge el catch del menú.
+
     private int pedirCodigo() {
-        String mensajeCodigo = JOptionPane.showInputDialog("Introduce el codigo de la zapatilla");
-        int codigo = Integer.parseInt(mensajeCodigo);
-        // El código no puede ser 0 ni negativo
-        if (codigo <= 0) {
-            throw new IllegalArgumentException("El codigo tiene que ser mayor que 0");
-        } else {
-            return codigo;
+        while (true) {
+            String mensajeCodigo = JOptionPane.showInputDialog("Introduce el codigo de la zapatilla");
+            if (mensajeCodigo == null) {
+                throw new IllegalArgumentException("Operación cancelada");
+            }
+            try {
+                int codigo = Integer.parseInt(mensajeCodigo);
+                // El código no puede ser 0 ni negativo
+                // Pide el código hasta que sea un número mayor que 0.
+                // Si se equivoca, avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela la
+                // operación.
+                if (codigo <= 0) {
+                    JOptionPane.showMessageDialog(null, "El código tiene que ser mayor que 0");
+                } else {
+                    return codigo;
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Escribe un codigo valido");
+            }
+
         }
+
     }
 
     // Pide el precio y comprueba que sea mayor que 0.
     // Comprobamos el null antes porque Float.parseFloat(null) no da
     // NumberFormatException sino NullPointerException, y saldría "Error: null".
     private float pedirPrecio() {
-        String mensajePrecio = JOptionPane.showInputDialog("Introduce el precio (usa punto, ej: 119.99): ");
-        // Si pulsa Cancelar, avisamos con un mensaje claro
-        if (mensajePrecio == null) {
-            throw new IllegalArgumentException("Tienes que introducir un precio");
+        while (true) {
+            String mensajePrecio = JOptionPane.showInputDialog("Introduce el precio (usa punto, ej: 119.99): ");
+            // Si pulsa Cancelar, avisamos con un mensaje claro
+            if (mensajePrecio == null) {
+                throw new IllegalArgumentException("Tienes que introducir un precio");
+            }
+            try {
+                float precio = Float.parseFloat(mensajePrecio);
+                // El precio no puede ser 0 ni negativo
+                if (precio <= 0) {
+                    JOptionPane.showMessageDialog(null, "El precio tiene que ser mayor que 0");
+                } else {
+                    return precio;
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Escribe un precio valido");
+
+            }
+
         }
-        float precio = Float.parseFloat(mensajePrecio);
-        // El precio no puede ser 0 ni negativo
-        if (precio <= 0) {
-            throw new IllegalArgumentException("El precio tiene que ser mayor que 0");
-        } else {
-            return precio;
-        }
+
     }
 
     // Pide un texto (nombre, marca o tienda) mostrando el mensaje que recibe.
@@ -215,12 +244,19 @@ public class Menu {
     // El null va primero en el if: si es null, el || ya no mira lo siguiente y no
     // hace trim() sobre null.
     private String pedirTexto(String mensaje) {
-        String texto = JOptionPane.showInputDialog(mensaje);
-        if (texto == null || texto.trim().isEmpty()) {
-            throw new IllegalArgumentException("Este campo no puede estar vacío");
-
-        } else {
-            return texto;
+        while (true) {
+            String texto = JOptionPane.showInputDialog(mensaje);
+            // Si pulsa Cancelar, cancelamos la operación
+            if (texto == null) {
+                throw new IllegalArgumentException("Operación cancelada");
+            }
+            // trim() quita los espacios del principio y del final antes de comprobar si
+            // está vacío
+            if (texto.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Este campo no puede estar vacío");
+            } else {
+                return texto;
+            }
         }
     }
 }
