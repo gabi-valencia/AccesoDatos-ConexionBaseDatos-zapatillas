@@ -19,29 +19,58 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
         return DriverManager.getConnection(URL);
     }
 
+    // Crea la tabla zapatilla si todavía no existe
     @Override
     public void crearTablaZapatillas() throws Exception {
         // Creamos la consulta que cree la tabla:
-        String consultaSql = "CREATE TABLE IF NOT EXISTS zapatilla (codigo integer PRIMARY KEY, nombre text, marca text, precio real, stock integer, tienda text)";
-        //Llamamos a nuestro metodo y guardamos lo que nos devuelva:
+        String crearTablaSql = "CREATE TABLE IF NOT EXISTS zapatilla (codigo integer PRIMARY KEY, nombre text, marca text, precio real, stock integer, tienda text)";
+        // Llamamos a nuestro metodo y guardamos lo que nos devuelva:
         Connection conn = connect();
-        PreparedStatement st = conn.prepareStatement(consultaSql); // --> Sentencia
+        PreparedStatement st = conn.prepareStatement(crearTablaSql); // --> Sentencia
         st.execute();
-        //Cerramos la conexion:
+        // Cerramos la conexion:
         st.close();
         conn.close();
     }
 
+    // Inserta una zapatilla en la tabla usamos ? como huecos y los rellenamos
+    // con los datos de la zapatilla. Devuelve el número de filas insertadas.
+
     @Override
     public int insertar(Zapatilla a) throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'insertar'");
+        String insertarSql = "INSERT INTO zapatilla VALUES (?, ?, ?, ?, ?, ?)";
+        Connection conn = connect();
+        PreparedStatement st = conn.prepareStatement(insertarSql);
+        // Deberemos de rellenar los huecos del insert con los datos de la zapatilla:
+        st.setInt(1, a.getCodigo());
+        st.setString(2, a.getNombre());
+        st.setString(3, a.getMarca());
+        st.setFloat(4, a.getPrecio());
+        // Boolean --> explicacion: SQLite no tiene tipo boolean: guardamos 1 si hay
+        // stock y 0 si no, cuando vemos lo que insertamos en nuestra base de datos DB
+        // Bowser, el apartado filtro saldra con un 0 si no hay stock, de si haberlo
+        // saldrá un 1
+        int stockNumero;
+        if (a.isStock()) {
+            stockNumero = 1;
+
+        } else {
+            stockNumero = 0;
+        }
+        st.setInt(5, stockNumero);
+        st.setString(6, a.getTienda());
+
+        // Guardamos lo que nos devuelve el ejecutable
+        int ejecutar = st.executeUpdate();
+        st.close(); // --> cerramos
+        conn.close(); // --> cerramos
+        return ejecutar;
     }
 
     @Override
     public int actualizar(Zapatilla a) throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'actualizar'");
+        return 0;
+
     }
 
     @Override
