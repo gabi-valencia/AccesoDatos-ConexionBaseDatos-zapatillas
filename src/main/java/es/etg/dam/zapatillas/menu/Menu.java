@@ -81,25 +81,23 @@ public class Menu {
                         JOptionPane.showMessageDialog(null, "Tabla creada correctamente");
                     }
                     case 2 -> {
-                        int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
-                        String nombreZapatilla = JOptionPane.showInputDialog("Nombre de la zapatilla:");
-                        String marcaZapatilla = JOptionPane.showInputDialog("Marca:");
-                        float precioZapatilla = Float
-                                .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
-                        boolean stockZapatilla = pedirStock(); // Llamamos al metodo
+                        // Pedimos los datos; cada método comprueba que el dato sea válido
+                        int codigoZapatilla = pedirCodigo();
+                        String nombreZapatilla = pedirTexto("Nombre de la zapatilla:");
+                        String marcaZapatilla = pedirTexto("Marca:");
+                        float precioZapatilla = pedirPrecio();
+                        boolean stockZapatilla = pedirStock();
+                        String tiendaZapatilla = pedirTexto("Tienda:");
 
-                        String tiendaZapatilla = JOptionPane.showInputDialog("Tienda:");
                         // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla,
                                 precioZapatilla, stockZapatilla, tiendaZapatilla);
                         int filasInsertadas = dao.insertar(zapatilla);
                         JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
-
                     }
                     case 3 -> {
-                        int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
-                        float precioZapatilla = Float
-                                .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
+                        int codigoZapatilla = pedirCodigo();
+                        float precioZapatilla = pedirPrecio();
                         boolean stockZapatilla = pedirStock();
 
                         // Creamos la zapatilla con el código a buscar y los datos nuevos; el resto no
@@ -107,8 +105,15 @@ public class Menu {
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, null, null, precioZapatilla,
                                 stockZapatilla, null);
                         int actualizarZapatilla = dao.actualizar(zapatilla);
-                        JOptionPane.showMessageDialog(null,
-                                "La cantidad de zapatillas actualizadas han sido: " + actualizarZapatilla);
+                        // Si no se ha actualizado ninguna fila es porque no existe ninguna zapatilla
+                        // con ese código
+                        if (actualizarZapatilla == 0) {
+                            JOptionPane.showMessageDialog(null,
+                                    "El código que estás introduciendo no existe ni hace referencia a ninguna zapatilla");
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Zapatilla actualizada correctamente");
+                        }
+
                     }
                     case 4 -> {
                         // Listar las zapatillas y guardar lo que nos devuelve en una variable de tipo
@@ -170,6 +175,52 @@ public class Menu {
 
         } else {
             throw new IllegalArgumentException("Tienes que escribir si o no");
+        }
+    }
+
+    // Pide el código y comprueba que sea mayor que 0.
+    // Si escriben letras o pulsan Cancelar, parseInt lanza NumberFormatException,
+    // que recoge el catch del menú.
+    private int pedirCodigo() {
+        String mensajeCodigo = JOptionPane.showInputDialog("Introduce el codigo de la zapatilla");
+        int codigo = Integer.parseInt(mensajeCodigo);
+        // El código no puede ser 0 ni negativo
+        if (codigo <= 0) {
+            throw new IllegalArgumentException("El codigo tiene que ser mayor que 0");
+        } else {
+            return codigo;
+        }
+    }
+
+    // Pide el precio y comprueba que sea mayor que 0.
+    // Comprobamos el null antes porque Float.parseFloat(null) no da
+    // NumberFormatException sino NullPointerException, y saldría "Error: null".
+    private float pedirPrecio() {
+        String mensajePrecio = JOptionPane.showInputDialog("Introduce el precio (usa punto, ej: 119.99): ");
+        // Si pulsa Cancelar, avisamos con un mensaje claro
+        if (mensajePrecio == null) {
+            throw new IllegalArgumentException("Tienes que introducir un precio");
+        }
+        float precio = Float.parseFloat(mensajePrecio);
+        // El precio no puede ser 0 ni negativo
+        if (precio <= 0) {
+            throw new IllegalArgumentException("El precio tiene que ser mayor que 0");
+        } else {
+            return precio;
+        }
+    }
+
+    // Pide un texto (nombre, marca o tienda) mostrando el mensaje que recibe.
+    // Si pulsa Cancelar (null) o lo deja vacío o con solo espacios, lanza un error.
+    // El null va primero en el if: si es null, el || ya no mira lo siguiente y no
+    // hace trim() sobre null.
+    private String pedirTexto(String mensaje) {
+        String texto = JOptionPane.showInputDialog(mensaje);
+        if (texto == null || texto.trim().isEmpty()) {
+            throw new IllegalArgumentException("Este campo no puede estar vacío");
+
+        } else {
+            return texto;
         }
     }
 }
