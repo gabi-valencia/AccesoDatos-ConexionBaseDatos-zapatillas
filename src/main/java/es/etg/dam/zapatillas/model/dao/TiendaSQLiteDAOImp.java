@@ -23,14 +23,20 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
     @Override
     public void crearTablaZapatillas() throws Exception {
         // Creamos la consulta que cree la tabla:
-        String crearTablaSql = "CREATE TABLE IF NOT EXISTS zapatilla (codigo integer PRIMARY KEY, nombre text, marca text, precio real, stock integer, tienda text)";
+        String crearTablaSql = """
+                CREATE TABLE IF NOT EXISTS zapatilla(
+                 codigo integer PRIMARY KEY,
+                 nombre text,
+                  marca text,
+                  precio real, stock integer,
+                  tienda text);
+                  """;
         // Llamamos a nuestro metodo y guardamos lo que nos devuelva:
-        Connection conn = connect();
-        PreparedStatement st = conn.prepareStatement(crearTablaSql); // --> Sentencia
-        st.execute();
-        // Cerramos la conexion:
-        st.close();
-        conn.close();
+        try (Connection conn = connect();
+                PreparedStatement st = conn.prepareStatement(crearTablaSql)) {
+            st.execute(); // --> Sentencia)
+        }
+
     }
 
     // Inserta una zapatilla en la tabla usamos ? como huecos y los rellenamos
@@ -39,21 +45,19 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
     @Override
     public int insertar(Zapatilla a) throws SQLException {
         String insertarSql = "INSERT INTO zapatilla VALUES (?, ?, ?, ?, ?, ?)";
-        Connection conn = connect();
-        PreparedStatement st = conn.prepareStatement(insertarSql);
-        // Deberemos de rellenar los huecos del insert con los datos de la zapatilla:
-        st.setInt(1, a.getCodigo());
-        st.setString(2, a.getNombre());
-        st.setString(3, a.getMarca());
-        st.setFloat(4, a.getPrecio());
-        st.setInt(5, convertirStock(a.isStock())); // --> Llamamos a nuestro metodo
-        st.setString(6, a.getTienda());
 
-        // Guardamos lo que nos devuelve el ejecutable
-        int ejecutar = st.executeUpdate();
-        st.close(); // --> cerramos
-        conn.close(); // --> cerramos
-        return ejecutar;
+        try (Connection conn = connect();
+                PreparedStatement st = conn.prepareStatement(insertarSql)) {
+            // Deberemos de rellenar los huecos del insert con los datos de la zapatilla:
+            st.setInt(1, a.getCodigo());
+            st.setString(2, a.getNombre());
+            st.setString(3, a.getMarca());
+            st.setFloat(4, a.getPrecio());
+            st.setInt(5, convertirStock(a.isStock())); // --> Llamamos a nuestro metodo
+            st.setString(6, a.getTienda());
+            return st.executeUpdate();
+        }
+
     }
 
     // Actualiza el precio y el stock de la zapatilla con ese código.
