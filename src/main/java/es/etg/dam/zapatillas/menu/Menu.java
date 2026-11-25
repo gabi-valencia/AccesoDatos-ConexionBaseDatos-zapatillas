@@ -86,8 +86,8 @@ public class Menu {
                         String marcaZapatilla = JOptionPane.showInputDialog("Marca:");
                         float precioZapatilla = Float
                                 .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
-                        boolean stockZapatilla = Boolean
-                                .parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+                        boolean stockZapatilla = pedirStock(); // Llamamos al metodo
+
                         String tiendaZapatilla = JOptionPane.showInputDialog("Tienda:");
                         // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla,
@@ -100,8 +100,7 @@ public class Menu {
                         int codigoZapatilla = Integer.parseInt(JOptionPane.showInputDialog("Código:"));
                         float precioZapatilla = Float
                                 .parseFloat(JOptionPane.showInputDialog("Precio (usa punto, ej: 119.99):"));
-                        boolean stockZapatilla = Boolean
-                                .parseBoolean(JOptionPane.showInputDialog("¿Hay stock? (true / false):"));
+                        boolean stockZapatilla = pedirStock();
 
                         // Creamos la zapatilla con el código a buscar y los datos nuevos; el resto no
                         // se usa
@@ -148,10 +147,29 @@ public class Menu {
                 JOptionPane.showMessageDialog(null, "Introduce un numero valido");
 
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Error al ejecutar la segunda tabla: " + e.getMessage());
+                JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
 
             }
 
         } while (elegirOpcion != 0);
+    }
+
+    // Pide al usuario si hay stock y lo convierte a true o false.
+    // Solo acepta "si" o "no", sin importar mayúsculas (equalsIgnoreCase).
+    // Ponemos "si".equalsIgnoreCase(respuesta) y no al revés porque, si el usuario
+    // pulsa Cancelar, respuesta vale null y al revés daría error
+    // Si escribe otra cosa pues lanza un error que recoge el catch del menú.
+
+    private boolean pedirStock() {
+        String respuesta = JOptionPane.showInputDialog("¿Hay stock? (si / no):");
+        if ("si".equalsIgnoreCase(respuesta)) {
+            return true;
+
+        } else if ("no".equalsIgnoreCase(respuesta)) {
+            return false;
+
+        } else {
+            throw new IllegalArgumentException("Tienes que escribir si o no");
+        }
     }
 }
