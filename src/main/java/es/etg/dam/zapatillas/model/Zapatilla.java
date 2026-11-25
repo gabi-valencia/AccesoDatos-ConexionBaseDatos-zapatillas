@@ -73,11 +73,18 @@ public class Zapatilla {
     // Para mostrar la zapatilla por pantalla de forma ordenada
     @Override
     public String toString() {
+        String textoStock;
+        if (stock == true) {
+            textoStock = "Si";
+
+        } else {
+            textoStock = "No";
+        }
         return "Código: " + codigo
                 + " | " + nombre
                 + " | " + marca
                 + " | " + precio + " euros"
-                + " | En stock: " + stock
+                + " | En stock: " + textoStock
                 + " | " + tienda;
     }
 }

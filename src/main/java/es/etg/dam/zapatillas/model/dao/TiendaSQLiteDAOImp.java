@@ -104,8 +104,9 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
                 String tienda = rs.getString("tienda");
 
                 // Creamos la zapatilla y la guardamos en la lista
-                // 👉 TE FALTA: crear la Zapatilla con las 6 variables
-                // 👉 TE FALTA: añadirla a la lista "zapatillas"
+                Zapatilla zapatilla = new Zapatilla(codigo, nombre, marca, precio, stock, tienda);
+                zapatillas.add(zapatilla);
+
             }
         }
         // Devolvemos todas las zapatillas leídas
