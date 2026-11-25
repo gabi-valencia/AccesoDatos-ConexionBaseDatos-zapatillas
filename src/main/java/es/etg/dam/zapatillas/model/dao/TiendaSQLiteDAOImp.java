@@ -1,8 +1,8 @@
 package es.etg.dam.zapatillas.model.dao;
 
-
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -21,8 +21,15 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
 
     @Override
     public void crearTablaZapatillas() throws Exception {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'crearTablaZapatillas'");
+        // Creamos la consulta que cree la tabla:
+        String consultaSql = "CREATE TABLE IF NOT EXISTS zapatilla (codigo integer PRIMARY KEY, nombre text, marca text, precio real, stock integer, tienda text)";
+        //Llamamos a nuestro metodo y guardamos lo que nos devuelva:
+        Connection conn = connect();
+        PreparedStatement st = conn.prepareStatement(consultaSql); // --> Sentencia
+        st.execute();
+        //Cerramos la conexion:
+        st.close();
+        conn.close();
     }
 
     @Override
