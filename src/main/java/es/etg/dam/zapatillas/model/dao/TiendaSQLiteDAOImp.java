@@ -3,7 +3,9 @@ package es.etg.dam.zapatillas.model.dao;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import es.etg.dam.zapatillas.model.Zapatilla;
@@ -31,10 +33,10 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
                   precio real, stock integer,
                   tienda text);
                   """;
-        // Llamamos a nuestro metodo y guardamos lo que nos devuelva:
+        // Abrimos la conexión; el try la cierra sola al terminar.
         try (Connection conn = connect();
                 PreparedStatement st = conn.prepareStatement(crearTablaSql)) {
-            st.execute(); // --> Sentencia)
+            st.execute(); // -->Ejecutamos la Sentencia
         }
 
     }
@@ -65,22 +67,49 @@ public class TiendaSQLiteDAOImp implements TiendaDAO {
     @Override
     public int actualizar(Zapatilla a) throws SQLException {
         String actualizarSQL = "UPDATE zapatilla SET precio = ?, stock = ? WHERE codigo = ?";
-        Connection conn = connect();
-        PreparedStatement st = conn.prepareStatement(actualizarSQL);
-        st.setFloat(1, a.getPrecio());
-        st.setInt(2, convertirStock(a.isStock()));
-        st.setInt(3, a.getCodigo());
-        // --------------------------------------------------------//
-        int actualizar = st.executeUpdate();
-        st.close(); // --> cerramos
-        conn.close(); // --> cerramos
-        return actualizar;
+
+        try (Connection conn = connect();
+                PreparedStatement st = conn.prepareStatement(actualizarSQL)) {
+            st.setFloat(1, a.getPrecio());
+            st.setInt(2, convertirStock(a.isStock()));
+            st.setInt(3, a.getCodigo());
+            return st.executeUpdate();
+        }
+
     }
 
+    // Devuelve todas las zapatillas de la tabla
     @Override
     public List<Zapatilla> listaZapatillas() throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'listaZapatillas'");
+        // SELECT con los campos que queremos sacar de la tabla
+        String listaSql = "SELECT codigo, nombre, marca, precio, stock, tienda FROM zapatilla";
+        // Lista vacía donde iremos guardando las zapatillas que leamos
+        List<Zapatilla> zapatillas = new ArrayList<>();
+
+        // El ResultSet guarda las filas que devuelve el SELECT.
+        // Usamos executeQuery() porque el SELECT solo lee datos, no los cambia.
+        try (Connection conn = connect();
+                PreparedStatement st = conn.prepareStatement(listaSql);
+                ResultSet rs = st.executeQuery()) {
+
+            // rs.next() pasa a la siguiente fila; cuando no quedan, el bucle para
+            while (rs.next()) {
+                // Leemos cada columna de la fila por su nombre
+                int codigo = rs.getInt("codigo");
+                String nombre = rs.getString("nombre");
+                String marca = rs.getString("marca");
+                float precio = rs.getFloat("precio");
+                // El stock está guardado como 1 o 0; getBoolean lee el 1 como true
+                boolean stock = rs.getBoolean("stock");
+                String tienda = rs.getString("tienda");
+
+                // Creamos la zapatilla y la guardamos en la lista
+                // 👉 TE FALTA: crear la Zapatilla con las 6 variables
+                // 👉 TE FALTA: añadirla a la lista "zapatillas"
+            }
+        }
+        // Devolvemos todas las zapatillas leídas
+        return zapatillas;
     }
 
     @Override
