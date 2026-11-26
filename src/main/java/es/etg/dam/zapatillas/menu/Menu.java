@@ -1,5 +1,6 @@
 package es.etg.dam.zapatillas.menu;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import javax.swing.JOptionPane;
@@ -10,6 +11,7 @@ import es.etg.dam.zapatillas.model.dao.TiendaDAO;
 import es.etg.dam.zapatillas.model.dao.TiendaDAOFactory;
 
 public class Menu {
+    private static final int MAX_CARACTERES = 45; // Se usa en el metodo pedir texto
 
     // Muestra el menú de conexiones y guarda la opción elegida por el usuario
     public void iniciarMenu() {
@@ -21,7 +23,7 @@ public class Menu {
             String menu = JOptionPane.showInputDialog("Elige el tipo de conexión:\n" + //
                     "1) Mock\n" + //
                     "2) SQLite\n" + //
-                    "3) MySQL\n" +
+                    "3) MySQL(MariaDB)\n" +
                     "0) Salir del menu");
 
             if (menu == null) {
@@ -92,8 +94,15 @@ public class Menu {
                         // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla,
                                 precioZapatilla, stockZapatilla, tiendaZapatilla);
-                        int filasInsertadas = dao.insertar(zapatilla);
-                        JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
+                        // Si el código ya existe, la base de datos da error (clave primaria repetida):
+                        // lo capturamos aquí para mostrar un mensaje entendible
+                        try {
+                            int filasInsertadas = dao.insertar(zapatilla);
+                            JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
+                        } catch (SQLException e) {
+                            JOptionPane.showMessageDialog(null,
+                                    "Ya existe una zapatilla con el código " + codigoZapatilla);
+                        }
                     }
                     case 3 -> {
                         int codigoZapatilla = pedirCodigo();
@@ -120,14 +129,20 @@ public class Menu {
                         // list
                         List<Zapatilla> zapatillas = dao.listaZapatillas();
                         String unirtexto = "";
-                        for (Zapatilla z : zapatillas) {
-                            unirtexto += z + "\n";
+
+                        // Si la tabla no tiene zapatillas, avisamos en vez de mostrar una lista en
+                        // blanco
+                        if (zapatillas.isEmpty()) {
+                            JOptionPane.showMessageDialog(null, "No hay zapatillas guardadas");
+                        } else {
+                            for (Zapatilla z : zapatillas) {
+                                unirtexto += z + "\n";
+                            }
+                            JOptionPane.showMessageDialog(null, "Listado de zapatillas:\n " + unirtexto);
                         }
-                        JOptionPane.showMessageDialog(null, "Listado de zapatillas:\n " + unirtexto);
                     }
                     case 5 -> {
-                        String nombreZapatilla = JOptionPane.showInputDialog(null,
-                                "Introduce el nombre de la zapatilla que quieres buscar");
+                        String nombreZapatilla = pedirTexto("Introduce el nombre de la zapatilla que quieres buscar:");
                         List<Zapatilla> zapatillas = dao.listaZapatillas(nombreZapatilla);
                         String unirtexto = "";
 
@@ -159,11 +174,9 @@ public class Menu {
         } while (elegirOpcion != 0);
     }
 
-    // Pide al usuario si hay stock y lo convierte a true o false.
-    // Solo acepta "si" o "no", sin importar mayúsculas (equalsIgnoreCase).
-    // Ponemos "si".equalsIgnoreCase(respuesta) y no al revés porque, si el usuario
-    // pulsa Cancelar, respuesta vale null y al revés daría error
-    // Si escribe otra cosa pues lanza un error que recoge el catch del menú.
+    // Pide si hay stock hasta que escriba "si" o "no" (sin importar mayúsculas).
+    // Si escribe otra cosa, avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela
+    // la operación.
 
     private boolean pedirStock() {
         while (true) {
@@ -183,10 +196,9 @@ public class Menu {
         }
     }
 
-    // Pide el código y comprueba que sea mayor que 0.
-    // Si escriben letras o pulsan Cancelar, parseInt lanza NumberFormatException,
-    // que recoge el catch del menú.
-
+    // Pide el código hasta que sea un número mayor que 0.
+    // Si se equivoca, avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela la
+    // operación.
     private int pedirCodigo() {
         while (true) {
             String mensajeCodigo = JOptionPane.showInputDialog("Introduce el codigo de la zapatilla");
@@ -195,10 +207,7 @@ public class Menu {
             }
             try {
                 int codigo = Integer.parseInt(mensajeCodigo);
-                // El código no puede ser 0 ni negativo
-                // Pide el código hasta que sea un número mayor que 0.
-                // Si se equivoca, avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela la
-                // operación.
+
                 if (codigo <= 0) {
                     JOptionPane.showMessageDialog(null, "El código tiene que ser mayor que 0");
                 } else {
@@ -212,13 +221,13 @@ public class Menu {
 
     }
 
-    // Pide el precio y comprueba que sea mayor que 0.
-    // Comprobamos el null antes porque Float.parseFloat(null) no da
-    // NumberFormatException sino NullPointerException, y saldría "Error: null".
+    // Pide el precio hasta que sea un número mayor que 0 (con punto decimal).
+    // Si se equivoca, avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela la
+    // operación.
     private float pedirPrecio() {
         while (true) {
             String mensajePrecio = JOptionPane.showInputDialog("Introduce el precio (usa punto, ej: 119.99): ");
-            // Si pulsa Cancelar, avisamos con un mensaje claro
+            // Si pulsa Cancelar, cancelamos la operación
             if (mensajePrecio == null) {
                 throw new IllegalArgumentException("Tienes que introducir un precio");
             }
@@ -240,9 +249,8 @@ public class Menu {
     }
 
     // Pide un texto (nombre, marca o tienda) mostrando el mensaje que recibe.
-    // Si pulsa Cancelar (null) o lo deja vacío o con solo espacios, lanza un error.
-    // El null va primero en el if: si es null, el || ya no mira lo siguiente y no
-    // hace trim() sobre null.
+    // Si lo deja vacío, con solo espacios o con más de MAX_CARACTERES letras,
+    // avisa y lo vuelve a pedir. Si pulsa Cancelar, cancela la operación.
     private String pedirTexto(String mensaje) {
         while (true) {
             String texto = JOptionPane.showInputDialog(mensaje);
@@ -254,6 +262,9 @@ public class Menu {
             // está vacío
             if (texto.trim().isEmpty()) {
                 JOptionPane.showMessageDialog(null, "Este campo no puede estar vacío");
+            } else if (texto.length() > MAX_CARACTERES) {
+                JOptionPane.showMessageDialog(null,
+                        "Solo se puede escribir un máximo de " + MAX_CARACTERES + " caracteres");
             } else {
                 return texto;
             }
