@@ -94,14 +94,15 @@ public class Menu {
                         // Creamos el objeto Zapatilla con las 6 variables, creadas anteriormente.
                         Zapatilla zapatilla = new Zapatilla(codigoZapatilla, nombreZapatilla, marcaZapatilla,
                                 precioZapatilla, stockZapatilla, tiendaZapatilla);
-                        // Si el código ya existe, la base de datos da error (clave primaria repetida):
+                        // Si la base de datos da error (tabla sin crear o código repetido),
                         // lo capturamos aquí para mostrar un mensaje entendible
                         try {
                             int filasInsertadas = dao.insertar(zapatilla);
                             JOptionPane.showMessageDialog(null, "Zapatillas insertadas: " + filasInsertadas);
                         } catch (SQLException e) {
-                            JOptionPane.showMessageDialog(null,
-                                    "Ya existe una zapatilla con el código " + codigoZapatilla);
+                            JOptionPane.showMessageDialog(null, "No se ha podido insertar la zapatilla.\n"
+                                    + "Comprueba que la tabla esté creada y que el código " + codigoZapatilla
+                                    + " no exista ya.");
                         }
                     }
                     case 3 -> {
@@ -229,7 +230,7 @@ public class Menu {
             String mensajePrecio = JOptionPane.showInputDialog("Introduce el precio (usa punto, ej: 119.99): ");
             // Si pulsa Cancelar, cancelamos la operación
             if (mensajePrecio == null) {
-                throw new IllegalArgumentException("Tienes que introducir un precio");
+                throw new IllegalArgumentException("Operacion cancelada");
             }
             try {
                 float precio = Float.parseFloat(mensajePrecio);
