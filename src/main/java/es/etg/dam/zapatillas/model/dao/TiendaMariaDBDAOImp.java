@@ -11,16 +11,25 @@ import java.util.List;
 import es.etg.dam.zapatillas.model.Zapatilla;
 
 public class TiendaMariaDBDAOImp implements TiendaDAO {
-    // Datos de conexión a MariaDB. Para cambiar de servidor solo hay que tocar el
-    // HOST:
-    // "localhost" si MariaDB está en el propio ordenador, o "192.168.3.1" para el
-    // servidor del instituto
+    // Datos de conexión a MariaDB.
+    // EN CLASE: servidor del instituto (192.168.3.1) con usuario dam / dam_pw
+    // EN CASA: MariaDB de mi PC (localhost) con usuario libro_ad / libro_ad
+    // Para cambiar, comentar un bloque y descomentar el otro.
     private static final String BASEDATOS = "libro_ad";
-    private static final String HOST = "localhost"; // 192.168.3.1
     private static final String PORT = "3306";
+
+    // --- Clase ---
+    private static final String HOST = "192.168.3.1";
+    private static final String USER = "dam";
+    private static final String PASS = "dam_pw";
+
+    // --- Casa ---
+    // private static final String HOST = "localhost";
+    // private static final String USER = "libro_ad";
+    // private static final String PASS = "libro_ad";
+
+    // La URL se monta con los datos de arriba
     private static final String URL = "jdbc:mariadb://" + HOST + ":" + PORT + "/" + BASEDATOS;
-    private static final String USER = "libro_ad";
-    private static final String PASS = "libro_ad";
 
     // A diferencia de SQLite, MariaDB es un servidor: necesita usuario y contraseña
     public Connection connect() throws SQLException {

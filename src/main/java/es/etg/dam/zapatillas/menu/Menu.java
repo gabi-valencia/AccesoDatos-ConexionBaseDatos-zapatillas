@@ -151,7 +151,7 @@ public class Menu {
                         // vacia, muestre el mensaje de error:
                         if (zapatillas.isEmpty()) {
                             JOptionPane.showMessageDialog(null,
-                                    "La zapatilla que intentas buscar no ha sido encontrada");
+                                    "La zapatilla '" + nombreZapatilla + "' no ha sido encontrada");
 
                         } else {
                             for (Zapatilla z : zapatillas) {
