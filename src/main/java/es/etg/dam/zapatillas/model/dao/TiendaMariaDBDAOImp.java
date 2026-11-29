@@ -19,14 +19,14 @@ public class TiendaMariaDBDAOImp implements TiendaDAO {
     private static final String PORT = "3306";
 
     // --- Clase ---
-    private static final String HOST = "192.168.3.1";
-    private static final String USER = "dam";
-    private static final String PASS = "dam_pw";
+    //private static final String HOST = "192.168.3.1";
+    //private static final String USER = "dam";
+    //private static final String PASS = "dam_pw";
 
     // --- Casa ---
-    // private static final String HOST = "localhost";
-    // private static final String USER = "libro_ad";
-    // private static final String PASS = "libro_ad";
+     private static final String HOST = "localhost";
+     private static final String USER = "libro_ad";
+     private static final String PASS = "libro_ad";
 
     // La URL se monta con los datos de arriba
     private static final String URL = "jdbc:mariadb://" + HOST + ":" + PORT + "/" + BASEDATOS;
